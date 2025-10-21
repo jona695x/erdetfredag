@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Er det Fredag?</title>
+    <!-- Indlæser Tailwind CSS for hurtig og responsiv styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Sætter en fin baggrund og en standard skrifttype */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1f2937; /* Mørk baggrund */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: white;
+            text-align: center;
+        }
+        /* Styling til mobil for at sikre, at kortet ser godt ud */
+        #kort {
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div 
+        id="kort" 
+        class="p-8 rounded-xl shadow-2xl transition-all duration-500 max-w-md w-11/12 mx-auto"
+    >
+        <h1 class="text-3xl sm:text-4xl font-extrabold mb-4">
+            Er det i dag Fredag?
+        </h1>
+        <p id="fredagsBesked" class="text-xl sm:text-2xl font-semibold">
+            Tjekker...
+        </p>
+    </div>
+
+    <script>
+        // Sætter Firebase logniveau til Debug for at se alle konsolmeddelelser
+        // Dette er kun nødvendigt, hvis vi bruger Firestore, men er en god praksis
+        // if (typeof setLogLevel !== 'undefined') { setLogLevel('Debug'); }
+
+        /**
+         * Hovedfunktion til at tjekke, om den nuværende ugedag er fredag.
+         */
+        function tjekFredag() {
+            // Få den nuværende dato. getDay() returnerer ugedagen: 0 (Søndag) til 6 (Lørdag).
+            const iDag = new Date();
+            const ugedag = iDag.getDay(); // Fredag er 5
+
+            const beskedElement = document.getElementById('fredagsBesked');
+            const kortElement = document.getElementById('kort');
+
+            if (ugedag === 5) {
+                // DET ER FREDAG!
+                beskedElement.innerHTML = `<span class="text-5xl block mb-2">🥳</span>Jubii det er fredag!`;
+                // Ændrer stil til en glad, grøn farve
+                kortElement.className = 'p-8 rounded-xl shadow-2xl transition-all duration-500 max-w-md w-11/12 mx-auto transform hover:scale-[1.02] bg-green-600 text-white';
+            } else {
+                // Desværre, det er ikke fredag
+                
+                // For at gøre beskeden mere informativ:
+                const dageNavne = ["Søndag", "Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "Lørdag"];
+                
+                // Udregn antallet af dage til næste fredag
+                let dageTilFredag = (5 - ugedag + 7) % 7;
+                if (dageTilFredag === 0) { // Hvis i dag er fredag, men vi kom herind, burde den være 5
+                    dageTilFredag = 7; // Skal teknisk set ikke ske, men sikkerhedsforanstaltning
+                }
+                
+                let ekstraTekst = "";
+                if (dageTilFredag === 1 && ugedag === 4) { // Torsdag
+                    ekstraTekst = "I morgen er det endelig!";
+                } else if (dageTilFredag > 1) {
+                    ekstraTekst = `Der er kun ${dageTilFredag} dage til!`;
+                } else {
+                    ekstraTekst = `I dag er ${dageNavne[ugedag]}.`;
+                }
+
+                beskedElement.innerHTML = `<span class="text-5xl block mb-2">😔</span>Desværre...<br>${ekstraTekst}`;
+                // Ændrer stil til en neutral grå farve
+                kortElement.className = 'p-8 rounded-xl shadow-2xl transition-all duration-500 max-w-md w-11/12 mx-auto transform hover:scale-[1.02] bg-gray-700 text-gray-200';
+            }
+        }
+
+        // Kører funktionen, så snart siden er indlæst
+        window.onload = tjekFredag;
+    </script>
+
+</body>
+</html>
